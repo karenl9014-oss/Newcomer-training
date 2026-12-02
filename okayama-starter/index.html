@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>岡山旅遊小神器</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fffcf6;color:#3e3a39;font:1rem/1.55 system-ui,"Microsoft JhengHei",sans-serif}main{max-width:750px;margin:auto;padding:20px}header,section{border:3px solid;border-radius:20px;padding:clamp(12px,4vw,24px);margin-bottom:16px}header{background:#b9daa5;display:flex;align-items:center;justify-content:space-between;gap:12px}h1,h2,p{margin:0 0 .5rem}nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}button{font:inherit;border:2px solid;border-radius:12px;background:#a8d3e6;color:inherit;padding:8px;cursor:pointer}button[aria-pressed=true]{background:#f6d27a;box-shadow:0 3px #3e3a39}button:focus-visible{outline:3px solid #3e3a39;outline-offset:3px}svg{width:min(22vw,110px);height:auto;flex-shrink:0}ol{padding-left:24px}li{padding:5px 0}time{font-weight:bold;margin-right:12px}table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed;font-size:clamp(.8rem,3.5vw,1rem)}td,th{padding:8px 4px;border-bottom:1px solid #9a8279;overflow-wrap:anywhere}th{background:#f2a497}th:last-child,td:last-child{text-align:right}
+</style></head><body><main><header><div><h1>岡山旅遊小神器</h1><p>課堂練習半成品 · 行程與金額皆為示範</p></div>
+<svg viewBox="0 0 100 90" role="img" aria-label="岡山城剪影"><circle cx="75" cy="24" r="17" fill="#f6d27a"/><path d="M8 76h84v8H8z" fill="#79976c"/><path d="M19 75V58h13V43h9V30h18v13h9v15h13v17z" fill="#3e3a39"/><path d="m33 32 17-13 17 13zM23 48l27-11 27 11zM10 62l40-12 40 12z" fill="#243b35"/><path d="M46 64h8v11h-8z" fill="#f6d27a"/></svg></header>
+<nav aria-label="選擇行程日期" id="dates"></nav><div id="day" aria-live="polite"></div></main>
+<script>
+const days = [
+  {
+    "title": "岡山城與後樂園",
+    "stops": [
+      [
+        "09:30",
+        "岡山城"
+      ],
+      [
+        "11:00",
+        "後樂園"
+      ]
+    ],
+    "expenses": [
+      {
+        "category": "門票",
+        "item": "岡山城",
+        "payer": "學員 A",
+        "amount": 400
+      },
+      {
+        "category": "門票",
+        "item": "後樂園",
+        "payer": "學員 B",
+        "amount": 500
+      }
+    ],
+    "date": "2027/04/01"
+  },
+  {
+    "title": "倉敷運河散步",
+    "stops": [
+      [
+        "10:00",
+        "倉敷美觀地區"
+      ],
+      [
+        "13:30",
+        "運河散步"
+      ]
+    ],
+    "expenses": [
+      {
+        "category": "交通",
+        "item": "電車",
+        "payer": "學員 A",
+        "amount": 350
+      },
+      {
+        "category": "餐飲",
+        "item": "午餐",
+        "payer": "學員 B",
+        "amount": 1200
+      }
+    ],
+    "date": "2027/04/02"
+  },
+  {
+    "title": "在吉備路騎行",
+    "stops": [
+      [
+        "09:00",
+        "總社車站"
+      ],
+      [
+        "11:30",
+        "備中國分寺"
+      ]
+    ],
+    "expenses": [
+      {
+        "category": "交通",
+        "item": "單車租借",
+        "payer": "學員 A",
+        "amount": 1100
+      },
+      {
+        "category": "餐飲",
+        "item": "點心",
+        "payer": "學員 B",
+        "amount": 300
+      }
+    ],
+    "date": "2027/04/03"
+  },
+  {
+    "title": "宇野港看海",
+    "stops": [
+      [
+        "10:00",
+        "宇野港"
+      ],
+      [
+        "12:00",
+        "港邊散步"
+      ]
+    ],
+    "expenses": [
+      {
+        "category": "交通",
+        "item": "電車",
+        "payer": "學員 B",
+        "amount": 600
+      },
+      {
+        "category": "餐飲",
+        "item": "午餐",
+        "payer": "學員 A",
+        "amount": 1000
+      }
+    ],
+    "date": "2027/04/04"
+  },
+  {
+    "title": "岡山市區漫遊",
+    "stops": [
+      [
+        "09:30",
+        "西川綠道公園"
+      ],
+      [
+        "11:00",
+        "岡山車站周邊"
+      ]
+    ],
+    "expenses": [
+      {
+        "category": "購物",
+        "item": "伴手禮",
+        "payer": "學員 B",
+        "amount": 850
+      },
+      {
+        "category": "餐飲",
+        "item": "飲品",
+        "payer": "學員 A",
+        "amount": 450
+      }
+    ],
+    "date": "2027/04/05"
+  }
+];
+const dates = document.querySelector('#dates');
+const dayContent = document.querySelector('#day');
+const buttons = days.map((day, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'DAY ' + (index + 1);
+  button.setAttribute('aria-label', button.textContent + ' ' + day.date);
+  button.addEventListener('click', () => showDay(index));
+  dates.append(button);
+  return button;
+});
+function showDay(index) {
+  const {date, title, stops, expenses} = days[index];
+  buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  const timeline = stops.map(([time, place]) => `<li><time>${time}</time>${place}</li>`).join('');
+  const rows = expenses.map(({category,item,payer,amount}) =>
+    `<tr><td>${category}</td><td>${item}</td><td>${payer}</td><td>${amount.toLocaleString('ja-JP')}</td></tr>`).join('');
+  dayContent.innerHTML = `<section><p>${date}</p><h2>${title}</h2><ol>${timeline}</ol></section>
+    <section><h2>示範支出</h2><table><thead><tr><th scope="col">分類</th><th scope="col">項目</th><th scope="col">付款人</th><th scope="col">金額 (JPY)</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+}
+showDay(0);
+</script></body></html>
